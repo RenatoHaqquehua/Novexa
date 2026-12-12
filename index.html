@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>REPARA CERCA — Reparación local accesible</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ENCABEZADO PERSISTENTE (30% Azul) -->
+  <header class="site-header" role="banner">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🔧</span>
+        <div>
+          <h1 class="brand-title">REPARA CERCA</h1>
+          <p class="brand-subtitle">Bicicletas · Electrodomésticos · Prendas</p>
+        </div>
+      </div>
+
+      <!-- Navegación de los 3 segmentos -->
+      <nav class="segment-nav" role="tablist" aria-label="Tipo de usuario">
+        <button
+          class="nav-tab active"
+          role="tab"
+          aria-selected="true"
+          aria-controls="screen-tech"
+          data-screen="tech"
+        >
+          Con conocimiento
+        </button>
+        <button
+          class="nav-tab"
+          role="tab"
+          aria-selected="false"
+          aria-controls="screen-simple"
+          data-screen="simple"
+        >
+          Sin conocimiento
+        </button>
+        <button
+          class="nav-tab"
+          role="tab"
+          aria-selected="false"
+          aria-controls="screen-busy"
+          data-screen="busy"
+        >
+          Tiempo ajustado
+        </button>
+      </nav>
+
+      <!-- Controles de accesibilidad HCI -->
+      <div class="a11y-controls" aria-label="Controles de accesibilidad">
+        <button
+          id="btn-font-size"
+          class="btn-a11y"
+          type="button"
+          aria-pressed="false"
+          title="Aumentar o restaurar tamaño del texto"
+        >
+          A+ Texto
+        </button>
+        <button
+          id="btn-theme"
+          class="btn-a11y"
+          type="button"
+          title="Cambiar esquema de colores adaptable"
+        >
+          🎨 Claro
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- ===================================================== -->
+    <!-- PANTALLA 1: PERSONAS CON CONOCIMIENTO TECNOLÓGICO     -->
+    <!-- ===================================================== -->
+    <section
+      id="screen-tech"
+      class="screen active"
+      role="tabpanel"
+      aria-label="Perfil con conocimiento tecnológico"
+    >
+      <div class="screen-banner">
+        <span class="badge-mode">Perfil activo: Con conocimiento tecnológico</span>
+        <p>Busca talleres por ubicación, compara presupuestos o sube una foto de la falla para obtener una recomendación rápida.</p>
+      </div>
+
+      <div class="split-grid">
+        <!-- MITAD IZQUIERDA: Buscador, talleres, presupuesto y reserva -->
+        <div class="panel">
+          <h2 class="panel-title">Buscar taller por ubicación</h2>
+
+          <form id="tech-search-form" class="search-row" novalidate>
+            <label for="tech-location-input" class="sr-only">Distrito o dirección</label>
+            <input
+              id="tech-location-input"
+              type="text"
+              placeholder="Ej. Miraflores, Surco, Lince, San Miguel..."
+              autocomplete="off"
+            />
+            <button type="submit" class="btn btn-blue">Buscar</button>
+          </form>
+
+          <div id="tech-workshop-list" class="workshop-list" aria-live="polite"></div>
+
+          <button id="btn-tech-toggle-more" type="button" class="btn btn-outline full-width">
+            Ver más talleres
+          </button>
+
+          <!-- Presupuesto dinámico al seleccionar un taller -->
+          <div id="tech-budget-box" class="budget-card" aria-live="polite">
+            <h3>Presupuesto estimado</h3>
+            <p class="muted-text" id="tech-budget-placeholder">
+              Selecciona un taller de la lista para visualizar el detalle de costos, tiempo y horario.
+            </p>
+            <div id="tech-budget-details" class="hidden">
+              <div class="budget-header">
+                <strong id="budget-workshop-name"></strong>
+                <span class="tag-green" id="budget-workshop-schedule"></span>
+              </div>
+              <dl class="budget-list">
+                <div class="budget-row">
+                  <dt>Diagnóstico y mano de obra</dt>
+                  <dd id="budget-labor"></dd>
+                </div>
+                <div class="budget-row">
+                  <dt>Insumos / repuesto base</dt>
+                  <dd id="budget-parts"></dd>
+                </div>
+                <div class="budget-row">
+                  <dt>Tiempo estimado</dt>
+                  <dd id="budget-time"></dd>
+                </div>
+                <div class="budget-row">
+                  <dt>Condiciones</dt>
+                  <dd id="budget-conditions"></dd>
+                </div>
+                <div class="budget-row total-row">
+                  <dt>Costo total aproximado</dt>
+                  <dd id="budget-total"></dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+
+          <button id="btn-tech-reserve" type="button" class="btn btn-green full-width" disabled>
+            Aceptar ir a este taller y reservar cita
+          </button>
+          <div id="tech-reserve-msg" class="status-banner hidden" role="status"></div>
+        </div>
+
+        <!-- MITAD DERECHA: Subir foto PNG/JPG + Mejor opción + Botón fuera -->
+        <div class="panel">
+          <h2 class="panel-title">Diagnóstico rápido por foto</h2>
+          <p class="panel-desc">
+            Sube una imagen de tu bicicleta, electrodoméstico o prenda en formato <strong>PNG o JPG</strong>.
+          </p>
+
+          <div class="upload-box">
+            <label for="tech-photo-input" class="upload-label">
+              <span class="upload-icon" aria-hidden="true">📷</span>
+              <span>Seleccionar foto (.png o .jpg)</span>
+            </label>
+            <input
+              id="tech-photo-input"
+              type="file"
+              accept=".png,.jpg,.jpeg,image/png,image/jpeg"
+              class="sr-only"
+            />
+            <img id="tech-photo-preview" class="photo-preview hidden" alt="Vista previa del objeto dañado" />
+          </div>
+
+          <p id="tech-photo-status" class="upload-status" aria-live="polite"></p>
+
+          <!-- Recuadro automático: Tu mejor opción -->
+          <div id="tech-best-option-wrapper" class="hidden">
+            <article class="best-option-card">
+              <span class="tag-green">Tu mejor opción</span>
+              <h3 id="photo-best-name">Taller Bici & Electro Miraflores</h3>
+              <ul class="detail-list">
+                <li><strong>Distancia:</strong> <span id="photo-best-distance">0.7 km (9 min caminando)</span></li>
+                <li><strong>Tiempo de entrega:</strong> <span id="photo-best-time">3 horas (mismo día)</span></li>
+                <li><strong>Horario hoy:</strong> <span id="photo-best-hours">08:30 – 19:30</span></li>
+              </ul>
+              <p class="justification">
+                <strong>Justificación:</strong>
+                <span id="photo-best-reason">
+                  Cuenta con repuestos disponibles en tienda, atención inmediata sin sobrecosto de urgencia y valoración de 4.9★ en reparaciones similares a tu imagen.
+                </span>
+              </p>
+            </article>
+
+            <!-- Botón FUERA del recuadro -->
+            <button id="btn-tech-go-location" type="button" class="btn btn-green full-width outside-btn">
+              IR A UBICACIÓN DEL TALLER
+            </button>
+            <p id="tech-map-feedback" class="map-feedback hidden" role="status"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- PANTALLA 2: PERSONAS SIN CONOCIMIENTO TECNOLÓGICO     -->
+    <!-- ===================================================== -->
+    <section
+      id="screen-simple"
+      class="screen"
+      role="tabpanel"
+      aria-label="Perfil sin conocimiento tecnológico"
+      hidden
+    >
+      <div class="screen-banner banner-simple">
+        <span class="badge-mode">Estás en: Sin conocimiento tecnológico</span>
+        <p>Paso a paso sencillo. Llena solo 3 datos a la izquierda o háblale al asistente de la derecha con el botón de micrófono.</p>
+      </div>
+
+      <div class="split-grid">
+        <!-- MITAD IZQUIERDA: Formulario simple + Transcripción + Mejor opción Carlitos -->
+        <div class="panel">
+          <h2 class="panel-title">1. Cuéntanos qué necesitas reparar</h2>
+
+          <form id="simple-form" class="simple-form">
+            <div class="field-group">
+              <label for="simple-item">¿Qué objeto se malogró?</label>
+              <select id="simple-item">
+                <option value="una bicicleta">🚲 Bicicleta</option>
+                <option value="un pequeño electrodoméstico (licuadora, plancha, tostadora)">🔌 Pequeño electrodoméstico</option>
+                <option value="una prenda de vestir (cierre, basta, costura)">👕 Prenda de vestir</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="simple-problem">¿Qué problema tiene? (escríbelo con tus palabras)</label>
+              <textarea
+                id="simple-problem"
+                rows="3"
+                placeholder="Ejemplo: No prende, hace un ruido raro, se rompió el freno o se atascó el cierre..."
+              ></textarea>
+            </div>
+
+            <div class="field-group">
+              <label for="simple-zone">¿En qué distrito o cerca de dónde vives?</label>
+              <input
+                id="simple-zone"
+                type="text"
+                placeholder="Ejemplo: San Miguel, cerca a Av. La Marina"
+              />
+            </div>
+
+            <button type="submit" class="btn btn-blue full-width">
+              Ver resumen de mi necesidad
+            </button>
+          </form>
+
+          <!-- Transcripción generada desde el formulario -->
+          <div class="transcription-box" aria-live="polite">
+            <h3>2. Transcripción de tu necesidad</h3>
+            <p id="simple-transcription">
+              Necesito reparar <strong>una bicicleta</strong>. Aún no he detallado el problema y busco un taller cercano y fácil de ubicar.
+            </p>
+          </div>
+
+          <!-- Fuera del formulario/transcripción: Mejor opción + botón Taller Carlitos -->
+          <div class="simple-outside-area">
+            <div class="best-option-card compact">
+              <span class="tag-green">Tu mejor opción</span>
+              <h3>Taller Carlitos</h3>
+              <p>
+                Atención amable y explicación clara sin términos difíciles. A 6 cuadras de ti · Horario: 09:00 a 19:00 · Revisión gratuita.
+              </p>
+            </div>
+            <button id="btn-simple-carlitos" type="button" class="btn btn-green full-width outside-btn">
+              ¿Ir a ubicación del Taller Carlitos?
+            </button>
+            <p id="simple-map-feedback" class="map-feedback hidden" role="status"></p>
+          </div>
+        </div>
+
+        <!-- MITAD DERECHA: Mascota robot de cajas detrás del chat + Chatbot con micrófono -->
+        <div class="panel chat-column">
+          <h2 class="panel-title">Asistente de ayuda guiada</h2>
+          <p class="panel-desc">Toca una opción o presiona el micrófono para hablar con voz.</p>
+
+          <div class="chat-stage">
+            <!-- Mascota: Robot de cajas con llave inglesa en su mano izquierda saludando (detrás del chat) -->
+            <div class="mascot-behind" aria-hidden="true">
+              <svg class="robot-svg" viewBox="0 0 180 125" xmlns="http://www.w3.org/2000/svg">
+                <!-- Antena -->
+                <line x1="90" y1="14" x2="90" y2="28" stroke="#1D4E7A" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="90" cy="11" r="5.5" fill="#2E9A68"/>
+
+                <!-- Brazo derecho del robot (lado izquierdo visual) apoyado -->
+                <rect x="44" y="84" width="14" height="32" rx="6" fill="#2A6599"/>
+
+                <!-- Brazo IZQUIERDO del robot (lado derecho visual) levantado saludando con llave inglesa -->
+                <g class="robot-wave-arm">
+                  <rect x="122" y="56" width="14" height="40" rx="6" transform="rotate(24 129 76)" fill="#2A6599"/>
+                  <!-- Mano izquierda -->
+                  <circle cx="139" cy="54" r="7.5" fill="#1D4E7A"/>
+                  <!-- Llave inglesa en la mano izquierda -->
+                  <g transform="translate(139, 32) rotate(18)">
+                    <rect x="-3.5" y="4" width="7" height="24" rx="3" fill="#CBD5E1" stroke="#1D4E7A" stroke-width="2"/>
+                    <path d="M-9,4 A9,9 0 1,1 9,4 L5,4 L5,-2 L-5,-2 L-5,4 Z" fill="#CBD5E1" stroke="#1D4E7A" stroke-width="2"/>
+                  </g>
+                </g>
+
+                <!-- Cabeza (caja principal) -->
+                <rect x="56" y="28" width="68" height="48" rx="8" fill="#E6EFF7" stroke="#1D4E7A" stroke-width="3.5"/>
+                <!-- Solapa superior tipo caja -->
+                <line x1="90" y1="28" x2="90" y2="39" stroke="#1D4E7A" stroke-width="2.5"/>
+                <!-- Pantalla facial -->
+                <rect x="65" y="39" width="50" height="28" rx="5" fill="#1D4E7A"/>
+                <!-- Ojos amigables -->
+                <circle cx="79" cy="50" r="4" fill="#2E9A68"/>
+                <circle cx="101" cy="50" r="4" fill="#2E9A68"/>
+                <!-- Sonrisa -->
+                <path d="M80 59 Q90 65 100 59" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round"/>
+
+                <!-- Cuerpo (caja inferior asomándose detrás del chat) -->
+                <rect x="52" y="79" width="76" height="46" rx="8" fill="#D4E4F2" stroke="#1D4E7A" stroke-width="3.5"/>
+                <rect x="74" y="92" width="32" height="16" rx="4" fill="#2E9A68"/>
+              </svg>
+            </div>
+
+            <!-- Ventana del Chatbot -->
+            <div class="chat-card">
+              <div id="chat-messages" class="chat-messages" aria-live="polite">
+                <div class="chat-bubble bot">
+                  ¡Hola! Soy <strong>Cajita</strong>, tu ayudante de Repara Cerca. No te preocupes por la tecnología: dime qué se malogró o presiona un botón de abajo.
+                </div>
+              </div>
+
+              <div class="quick-replies" aria-label="Respuestas rápidas">
+                <button type="button" class="chip-btn" data-prompt="No sé qué tiene mi electrodoméstico">
+                  🔌 No prende mi aparato
+                </button>
+                <button type="button" class="chip-btn" data-prompt="Quiero arreglar mi bicicleta">
+                  🚲 Arreglar bicicleta
+                </button>
+                <button type="button" class="chip-btn" data-prompt="¿Cómo llego al Taller Carlitos?">
+                  📍 ¿Cómo llego al taller?
+                </button>
+                <button type="button" class="chip-btn" data-prompt="¿Cuánto cuesta revisar?">
+                  💰 ¿Cuánto cuesta?
+                </button>
+              </div>
+
+              <form id="chat-form" class="chat-input-row">
+                <button
+                  id="btn-chat-mic"
+                  type="button"
+                  class="btn-mic"
+                  aria-label="Hablar por micrófono"
+                  title="Hablar por micrófono"
+                >
+                  🎙️
+                </button>
+                <label for="chat-input" class="sr-only">Escribe tu mensaje</label>
+                <input
+                  id="chat-input"
+                  type="text"
+                  placeholder="Escribe o usa el micrófono..."
+                  autocomplete="off"
+                />
+                <button type="submit" class="btn btn-green">Enviar</button>
+              </form>
+              <p id="mic-status" class="mic-status" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- PANTALLA 3: PERSONAS CON DISPONIBILIDAD LIMITADA      -->
+    <!-- ===================================================== -->
+    <section
+      id="screen-busy"
+      class="screen"
+      role="tabpanel"
+      aria-label="Perfil con tiempo ajustado"
+      hidden
+    >
+      <div class="screen-banner">
+        <span class="badge-mode">Perfil activo: Tiempo ajustado</span>
+        <p>Filtra según tu preferencia de costo, rapidez y transporte. Revisa la recomendación IA y, al confirmar taller, sigue tu reparación en tiempo real.</p>
+      </div>
+
+      <div class="split-grid">
+        <!-- MITAD IZQUIERDA: Preferencia de taller + mínimo 5 talleres de Perú + Comunicarse -->
+        <div class="panel">
+          <h2 class="panel-title">Preferencia de taller</h2>
+
+          <div class="filters-grid">
+            <div class="field-group">
+              <label for="filter-cost">Costo</label>
+              <select id="filter-cost">
+                <option value="all">Cualquier costo</option>
+                <option value="economico">Económico (S/ 20 - S/ 45)</option>
+                <option value="moderado">Moderado (S/ 46 - S/ 85)</option>
+                <option value="express">Tarifa Express (S/ 86+)</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="filter-time">Tiempo sin el objeto</label>
+              <select id="filter-time">
+                <option value="all">Cualquier tiempo</option>
+                <option value="2h">Express (menos de 2 horas)</option>
+                <option value="dia">Mismo día (4 - 6 horas)</option>
+                <option value="24h">En 24 horas</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="filter-transport">Facilidad de transporte</label>
+              <select id="filter-transport">
+                <option value="all">Cualquier opción</option>
+                <option value="domicilio">Recojo y entrega a domicilio</option>
+                <option value="avenida">Cerca de avenida / Metropolitano</option>
+                <option value="cerca">A menos de 10 min</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="results-meta">
+            <span id="busy-results-count">Mostrando 6 talleres disponibles</span>
+            <button id="btn-busy-reset" type="button" class="link-btn">Restablecer filtros</button>
+          </div>
+
+          <div id="busy-workshop-list" class="workshop-list" aria-live="polite"></div>
+
+          <button id="btn-busy-contact" type="button" class="btn btn-green full-width" disabled>
+            Comunicarse con dueño del taller
+          </button>
+        </div>
+
+        <!-- MITAD DERECHA: Recomendación IA (antes) -> Solo Seguimiento (después) -->
+        <div class="panel">
+          <!-- Vista A: Antes de tomar la decisión -->
+          <div id="busy-ai-panel">
+            <div class="ai-header">
+              <span class="tag-blue">Recomendación con IA</span>
+              <h2 class="panel-title">Decisión optimizada para tu agenda</h2>
+            </div>
+
+            <p class="panel-desc">
+              Basado en tus filtros actuales, la IA calcula la opción que minimiza el tiempo perdido y traslados innecesarios:
+            </p>
+
+            <article id="busy-ai-card" class="best-option-card ai-card" aria-live="polite">
+              <!-- Rellenado dinámicamente por JS -->
+            </article>
+
+            <div class="ai-tip">
+              <strong>Nota:</strong> Una vez que selecciones un taller a la izquierda y presiones <em>"Comunicarse con dueño del taller"</em>, este panel pasará exclusivamente al seguimiento de tu reparación.
+            </div>
+          </div>
+
+          <!-- Vista B: Después de decidir (SOLO seguimiento de estado) -->
+          <div id="busy-tracking-panel" class="hidden" aria-live="polite">
+            <span class="tag-green">Reparación en curso</span>
+            <h2 class="panel-title">Seguimiento del estado de tu reparación</h2>
+
+            <div class="tracking-summary">
+              <p><strong>Taller asignado:</strong> <span id="track-workshop-name"></span></p>
+              <p><strong>Dueño / Contacto:</strong> <span id="track-owner-name"></span></p>
+              <p><strong>Entrega estimada:</strong> <span id="track-eta"></span></p>
+              <p><strong>Código de orden:</strong> <span id="track-code"></span></p>
+            </div>
+
+            <ol id="tracking-steps" class="tracking-timeline">
+              <li class="step done" data-step="0">
+                <span class="step-dot">✓</span>
+                <div>
+                  <strong>Contacto confirmado con el dueño</strong>
+                  <p>Tu orden fue registrada y priorizada.</p>
+                </div>
+              </li>
+              <li class="step current" data-step="1">
+                <span class="step-dot">2</span>
+                <div>
+                  <strong>Recepción / Recojo del objeto</strong>
+                  <p>El taller está recibiendo tu artículo para diagnóstico rápido.</p>
+                </div>
+              </li>
+              <li class="step" data-step="2">
+                <span class="step-dot">3</span>
+                <div>
+                  <strong>En reparación técnica</strong>
+                  <p>Cambio de piezas y ajuste en proceso.</p>
+                </div>
+              </li>
+              <li class="step" data-step="3">
+                <span class="step-dot">4</span>
+                <div>
+                  <strong>Prueba de funcionamiento</strong>
+                  <p>Verificación final de calidad antes de entrega.</p>
+                </div>
+              </li>
+              <li class="step" data-step="4">
+                <span class="step-dot">5</span>
+                <div>
+                  <strong>Listo para recoger / entrega</strong>
+                  <p>Tu objeto está reparado y disponible.</p>
+                </div>
+              </li>
+            </ol>
+
+            <div class="tracking-actions">
+              <button id="btn-advance-track" type="button" class="btn btn-blue full-width">
+                Actualizar estado de reparación
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
